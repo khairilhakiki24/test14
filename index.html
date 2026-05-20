@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#4f46e5" id="meta-theme-color">
+    <title id="app-title">AsetSync - Digital Asset & Archive Manager</title>
+    
+    <!-- PWA Manifest & Icons (Fallback) -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="assets/icon-192x192.png">
+    
+    <!-- ============================================== -->
+    <!-- FILE: source/assets/css/style.css START -->
+    <style>
+        :root {
+            /* Default Premium Indigo */
+            --color-primary: #4f46e5; 
+            --color-primary-light: color-mix(in srgb, var(--color-primary) 20%, transparent);
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+        
+        /* Animasi & Interaksi */
+        .btn-press { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; }
+        .btn-press:active { transform: scale(0.96); }
+        
+        @keyframes fadeSlideUp { 
+            0% { opacity: 0; transform: translateY(20px); } 
+            100% { opacity: 1; transform: translateY(0); } 
+        }
+        .animate-fade-up { animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .animate-fade-in { animation: fadeIn 0.3s ease forwards; }
+
+        /* Glassmorphism */
+        .glass-nav { 
+            background: rgba(255, 255, 255, 0.85); 
+            backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px); 
+            border-top: 1px solid rgba(0,0,0,0.05); 
+        }
+        .dark .glass-nav { 
+            background: rgba(11, 17, 32, 0.85); 
+            border-top: 1px solid rgba(255,255,255,0.05); 
+        }
+
+        /* Safe Area Padding */
+        .pb-safe-main { padding-bottom: calc(120px + env(safe-area-inset-bottom, 20px)) !important; }
+        .pb-safe { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+        
+        /* Swipe Handle styling */
+        .swipe-handle { width: 40px; height: 5px; background: #cbd5e1; border-radius: 5px; margin: 8px auto; }
+        .dark .swipe-handle { background: #475569; }
+
+        /* Modal Base */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);
+            z-index: 50; display: none; opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        
+        .modal-content {
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translateY(100%);
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        
+        @media (min-width: 768px) {
+            .modal-content { transform: scale(0.95); opacity: 0; }
+            .modal-overlay.active .modal-content { transform: scale(1); opacity: 1; }
+        }
+
+        /* Toast */
+        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;}
+        .toast { background: white; border-left: 4px solid var(--color-primary); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); padding: 12px 20px; border-radius: 8px; display: flex; align-items: center; gap: 10px; animation: slideInRight 0.3s ease forwards; pointer-events: auto;}
+        .dark .toast { background: #1e293b; color: white; border-left-color: var(--color-primary); }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOutRight { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+
+        /* Hide elements dynamically */
+        .hidden-view { display: none !important; }
+
+        /* Hide Scrollbar for Horizontal Text Scroll */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Custom File Input Text */
+        .file-upload-text {
+            display: inline-block; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        
+        /* Loading Overlay for heavy operations */
+        #loading-overlay {
+            position: fixed; inset: 0; background: rgba(255,255,255,0.8); z-index: 99999;
+            display: none; justify-content: center; align-items: center; backdrop-filter: blur(5px);
+        }
+        .dark #loading-overlay { background: rgba(15,23,42,0.8); }
+        .spinner {
+            width: 40px; height: 40px; border: 4px solid var(--color-primary-light);
+            border-top-color: var(--color-primary); border-radius: 50%; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Asset Card Image Zoom Effect */
+        .asset-image-container { overflow: hidden; position: relative; }
+        .asset-image-container img { transition: transform 0.5s ease; }
+        .asset-card:hover .asset-image-container img { transform: scale(1.08); }
+        .asset-card-overlay { 
+            position: absolute; inset: 0; background: rgba(0,0,0,0.4); 
+            display: flex; justify-content: center; align-items: center; 
+            opacity: 0; transition: opacity 0.3s ease; backdrop-filter: blur(2px);
+        }
+        .asset-card:hover .asset-card-overlay { opacity: 1; }
+
+    </style>
+    <!-- FILE: source/assets/css/style.css END -->
+    <!-- ============================================== -->
+
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: 'var(--color-primary)', 
+                        primaryLight: 'var(--color-primary-light)',
+                        darkBg: '#0B1120',
+                        darkSurface: '#182235'
+                    },
+                    boxShadow: {
+                        'soft': '0 20px 40px -15px rgba(0,0,0,0.05)',
+                        'glow': '0 0 20px var(--color-primary-light)'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-darkBg dark:text-slate-200 font-sans h-screen flex overflow-hidden selection:bg-primary selection:text-white">
+
+    <!-- Global Loading Overlay -->
+    <div id="loading-overlay">
+        <div class="flex flex-col items-center gap-3">
+            <div class="spinner"></div>
+            <p class="font-medium text-slate-600 dark:text-slate-300">Memproses...</p>
+        </div>
+    </div>
+
+    <!-- 1. TOAST NOTIFICATION -->
+    <div id="toast-container"></div>
+
+    <!-- CUSTOM CONFIRMATION MODAL -->
+    <div id="modal-confirm" class="modal-overlay justify-center items-center z-[100]">
+        <div class="modal-content w-[90%] md:w-full md:max-w-sm bg-white dark:bg-darkSurface rounded-2xl shadow-2xl p-6 flex flex-col items-center text-center">
+            <div id="confirm-icon" class="w-16 h-16 rounded-full bg-red-50 dark:bg-red-900/20 text-red-500 flex items-center justify-center mb-4">
+                <i data-lucide="alert-triangle" class="w-8 h-8"></i>
+            </div>
+            <h3 id="confirm-title" class="text-xl font-bold mb-2">Konfirmasi</h3>
+            <p id="confirm-message" class="text-sm text-slate-500 dark:text-slate-400 mb-6">Apakah Anda yakin ingin melakukan tindakan ini?</p>
+            <div class="flex gap-3 w-full">
+                <button onclick="closeConfirmModal()" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl font-medium btn-press transition-colors">Batal</button>
+                <button id="confirm-action-btn" class="flex-1 py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium btn-press shadow-glow transition-colors">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. SIDEBAR DESKTOP -->
+    <aside class="hidden md:flex flex-col w-72 bg-white dark:bg-darkSurface border-r border-slate-200 dark:border-slate-800 z-20 shadow-soft">
+        <div class="p-6 flex items-center gap-3">
+            <!-- Dynamic Logo Container -->
+            <div id="brand-logo-container-desktop" class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-glow overflow-hidden shrink-0">
+                <i data-lucide="layers" class="w-6 h-6" id="brand-icon-desktop"></i>
+            </div>
+            <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-indigo-400 truncate" id="brand-name-desktop">AsetSync</h1>
+        </div>
+        
+        <nav class="flex-1 px-4 space-y-2 mt-4">
+            <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors btn-press active-nav">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="font-medium">Dashboard</span>
+            </button>
+            <button onclick="switchView('assets')" id="nav-assets" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors btn-press">
+                <i data-lucide="box" class="w-5 h-5"></i>
+                <span class="font-medium">Daftar Aset & Arsip</span>
+            </button>
+            <button onclick="switchView('reports')" id="nav-reports" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors btn-press">
+                <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                <span class="font-medium">Laporan</span>
+            </button>
+            <button onclick="switchView('settings')" id="nav-settings" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors btn-press">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+                <span class="font-medium">Pengaturan</span>
+            </button>
+        </nav>
+
+        <div class="p-4 mt-auto">
+            <div class="bg-primaryLight/30 dark:bg-primaryLight/10 rounded-2xl p-4 border border-primary/20">
+                <p class="text-xs font-semibold text-primary mb-1 flex items-center gap-1"><i data-lucide="zap" class="w-3 h-3"></i> Pro Version 3.1</p>
+                <p class="text-[10px] text-slate-600 dark:text-slate-400">Arsip Digital & Anti-Lag Ready</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 3. MAIN CONTENT -->
+    <main class="flex-1 flex flex-col h-full relative w-full">
+        <!-- Header Mobile (Only visible on small screens) -->
+        <header class="md:hidden glass-nav sticky top-0 z-10 px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2 max-w-[70%]">
+                <div id="brand-logo-container-mobile" class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white overflow-hidden shrink-0">
+                    <i data-lucide="layers" class="w-5 h-5" id="brand-icon-mobile"></i>
+                </div>
+                <h1 class="text-lg font-bold truncate" id="brand-name-mobile">AsetSync</h1>
+            </div>
+            <button onclick="toggleDarkMode()" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 btn-press shrink-0">
+                <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
+                <i data-lucide="sun" class="w-5 h-5 block dark:hidden"></i>
+            </button>
+        </header>
+
+        <!-- Header Desktop (Top bar) -->
+        <header class="hidden md:flex items-center justify-between px-8 py-5 bg-white/50 dark:bg-darkSurface/50 backdrop-blur-md sticky top-0 z-10 border-b border-slate-200 dark:border-slate-800">
+            <h2 class="text-2xl font-bold" id="page-title">Dashboard</h2>
+            <div class="flex items-center gap-4">
+                <button onclick="toggleDarkMode()" class="p-2.5 rounded-full bg-white dark:bg-slate-800 shadow-sm border border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300 btn-press">
+                    <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+                    <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Scrollable Content Area -->
+        <div class="flex-1 overflow-y-auto pb-safe-main px-4 md:px-8 py-6 w-full" id="main-scroll-area">
+            
+            <!-- VIEW: DASHBOARD -->
+            <div id="view-dashboard" class="view-section animate-fade-up">
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
+                    <div class="bg-white dark:bg-darkSurface p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 relative overflow-hidden group">
+                        <div class="absolute -right-4 -top-4 w-16 h-16 bg-primaryLight rounded-full blur-xl group-hover:scale-150 transition-transform"></div>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm font-medium mb-1 relative z-10">Total Aset</p>
+                        <h3 class="text-3xl font-bold text-slate-800 dark:text-white relative z-10 whitespace-nowrap overflow-x-auto hide-scrollbar" id="stat-total">0</h3>
+                    </div>
+                    <div class="bg-white dark:bg-darkSurface p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 relative overflow-hidden group">
+                        <div class="absolute -right-4 -top-4 w-16 h-16 bg-blue-500/10 rounded-full blur-xl group-hover:scale-150 transition-transform"></div>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm font-medium mb-1 relative z-10">Total Arsip</p>
+                        <h3 class="text-3xl font-bold text-blue-600 dark:text-blue-400 relative z-10 whitespace-nowrap overflow-x-auto hide-scrollbar" id="stat-archives">0</h3>
+                    </div>
+                    <div class="bg-white dark:bg-darkSurface p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 relative overflow-hidden group">
+                        <div class="absolute -right-4 -top-4 w-16 h-16 bg-amber-500/10 rounded-full blur-xl group-hover:scale-150 transition-transform"></div>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm font-medium mb-1 relative z-10">Expiring < 30 Hari</p>
+                        <h3 class="text-3xl font-bold text-amber-600 dark:text-amber-400 relative z-10 whitespace-nowrap overflow-x-auto hide-scrollbar" id="stat-expiring">0</h3>
+                    </div>
+                    <div class="bg-primary p-5 rounded-2xl shadow-glow text-white relative overflow-hidden flex flex-col justify-center">
+                        <div class="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/2"></div>
+                        <p class="text-white/80 text-sm font-medium mb-1 relative z-10">Total Valuasi</p>
+                        <h3 class="text-xl sm:text-2xl md:text-3xl font-bold relative z-10 whitespace-nowrap overflow-x-auto hide-scrollbar" id="stat-value">Rp 0</h3>
+                    </div>
+                </div>
+
+                <!-- Recent Assets -->
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold">Aset Baru Ditambahkan</h3>
+                    <button onclick="switchView('assets')" class="text-sm text-primary font-medium hover:underline">Lihat Semua</button>
+                </div>
+                
+                <div class="bg-white dark:bg-darkSurface rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 overflow-hidden">
+                    <div class="hidden md:block overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 text-sm">
+                                    <th class="py-3 px-4 font-medium">Nama Aset</th>
+                                    <th class="py-3 px-4 font-medium">Kategori</th>
+                                    <th class="py-3 px-4 font-medium">Lampiran</th>
+                                    <th class="py-3 px-4 font-medium">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-recent-desktop" class="divide-y divide-slate-100 dark:divide-slate-800">
+                                <!-- Data injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="md:hidden divide-y divide-slate-100 dark:divide-slate-800" id="dashboard-recent-mobile">
+                        <!-- Data injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: DAFTAR ASET -->
+            <div id="view-assets" class="view-section hidden-view animate-fade-up">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div class="relative flex-1 max-w-md">
+                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                        <input type="text" id="search-asset" placeholder="Cari nama aset/arsip..." class="w-full pl-10 pr-4 py-3 bg-white dark:bg-darkSurface border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-shadow text-sm">
+                    </div>
+                    <div class="flex gap-2">
+                        <select id="filter-category" class="bg-white dark:bg-darkSurface border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary outline-none appearance-none pr-10 relative">
+                            <!-- Options akan di-inject via JS -->
+                        </select>
+                        <button onclick="openModalAsset()" class="bg-primary text-white px-5 py-3 rounded-xl font-medium flex items-center gap-2 btn-press shadow-glow shrink-0">
+                            <i data-lucide="plus" class="w-5 h-5"></i>
+                            <span class="hidden md:inline">Tambah Data</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="empty-state" class="hidden flex flex-col items-center justify-center py-16 text-center">
+                    <div class="w-24 h-24 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4">
+                        <i data-lucide="folder-plus" class="w-12 h-12 text-slate-400"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-700 dark:text-slate-300 mb-1">Belum Ada Aset/Arsip</h3>
+                    <p class="text-slate-500 text-sm max-w-xs mx-auto mb-6">Mulai kelola aset digital dan arsip dokumen Anda dengan menambahkannya ke sistem.</p>
+                    <button onclick="openModalAsset()" class="bg-primary text-white px-6 py-2.5 rounded-full font-medium btn-press">Tambah Sekarang</button>
+                </div>
+
+                <!-- Asset Grid using Masonry-like CSS Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 xl:gap-6" id="asset-grid">
+                    <!-- Cards injected via JS -->
+                </div>
+            </div>
+
+            <!-- VIEW: LAPORAN -->
+            <div id="view-reports" class="view-section hidden-view animate-fade-up max-w-5xl mx-auto w-full">
+                <!-- State Kosong jika tidak ada data -->
+                <div id="report-empty-state" class="hidden text-center py-16">
+                    <div class="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="pie-chart" class="w-10 h-10 text-slate-400"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-700 dark:text-slate-300">Data Laporan Kosong</h3>
+                    <p class="text-slate-500 text-sm">Tambahkan aset digital terlebih dahulu untuk melihat analisis dan grafik.</p>
+                </div>
+
+                <div id="report-content-state">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-white dark:bg-darkSurface rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800">
+                            <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                                <i data-lucide="pie-chart" class="w-5 h-5 text-primary"></i> Valuasi per Kategori
+                            </h3>
+                            <div class="relative h-64 w-full"><canvas id="chart-category"></canvas></div>
+                        </div>
+                        <div class="bg-white dark:bg-darkSurface rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800">
+                            <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                                <i data-lucide="activity" class="w-5 h-5 text-primary"></i> Status Expired Aset
+                            </h3>
+                            <div class="relative h-64 w-full"><canvas id="chart-status"></canvas></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-darkSurface rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800 mb-6">
+                        <h3 class="text-lg font-bold mb-6 flex items-center gap-2">
+                            <i data-lucide="list" class="w-5 h-5 text-primary"></i> Rincian Nilai per Kategori Lengkap
+                        </h3>
+                        <div id="report-category-list" class="grid grid-cols-1 md:grid-cols-2 gap-x-8">
+                            <!-- Data injected via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: PENGATURAN -->
+            <div id="view-settings" class="view-section hidden-view animate-fade-up max-w-3xl mx-auto w-full">
+                <div class="space-y-6">
+                    
+                    <!-- Branding & Logo Settings -->
+                    <div class="bg-white dark:bg-darkSurface rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                            <i data-lucide="brush" class="w-5 h-5 text-primary"></i> Personalisasi & Branding
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">Nama Aplikasi</label>
+                                <input type="text" id="setting-app-name" value="AsetSync" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-shadow">
+                            </div>
+                            
+                            <!-- LOGO UPLOAD SECTION -->
+                            <div class="pt-2">
+                                <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-2">Logo Instansi / Pribadi</label>
+                                <div class="flex gap-4 items-center mb-3">
+                                    <div class="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center border border-slate-200 dark:border-slate-700 overflow-hidden shrink-0">
+                                        <img id="setting-logo-preview" src="" class="w-full h-full object-cover hidden">
+                                        <i data-lucide="image" id="setting-logo-icon" class="w-8 h-8 text-slate-400"></i>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex gap-2 mb-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg w-fit">
+                                            <button type="button" onclick="toggleSettingLogoType('file')" id="btn-setting-logo-file" class="px-3 py-1.5 text-xs font-medium rounded-md bg-white dark:bg-darkSurface shadow text-slate-800 dark:text-slate-200">Upload File</button>
+                                            <button type="button" onclick="toggleSettingLogoType('url')" id="btn-setting-logo-url" class="px-3 py-1.5 text-xs font-medium rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">URL Link</button>
+                                        </div>
+                                        <div id="setting-logo-input-file">
+                                            <input type="file" id="input-setting-logo-file" accept="image/png, image/jpeg, image/svg+xml" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-medium file:bg-primary/10 file:text-primary cursor-pointer">
+                                        </div>
+                                        <div id="setting-logo-input-url" class="hidden">
+                                            <input type="url" id="input-setting-logo-url" placeholder="https://contoh.com/logo.png" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg outline-none text-sm focus:border-primary">
+                                        </div>
+                                        <p class="text-[10px] text-slate-400 mt-1">Logo akan diresize otomatis agar tidak lag.</p>
+                                    </div>
+                                    <button onclick="removeSettingLogo()" class="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg shrink-0 btn-press tooltip" title="Hapus Logo">
+                                        <i data-lucide="trash-2" class="w-5 h-5"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="pt-2">
+                                <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-2">Tema Warna Utama</label>
+                                <div class="flex items-center gap-3">
+                                    <input type="color" id="setting-color" value="#4f46e5" class="w-12 h-12 rounded cursor-pointer border-0 bg-transparent p-0">
+                                    <span class="text-sm text-slate-500 font-mono bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded" id="color-hex-display">#4f46e5</span>
+                                </div>
+                            </div>
+                            <button onclick="saveSettings()" class="bg-primary text-white px-6 py-3 rounded-xl font-medium btn-press w-full mt-4 shadow-glow">Simpan Personalisasi</button>
+                        </div>
+                    </div>
+
+                    <!-- Kategori Management -->
+                    <div class="bg-white dark:bg-darkSurface rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                            <i data-lucide="tags" class="w-5 h-5 text-primary"></i> Master Kategori
+                        </h3>
+                        <div class="flex gap-2 mb-4">
+                            <input type="text" id="new-category-input" placeholder="Kategori baru (Misal: Dokumen Legal)..." class="flex-1 px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm">
+                            <button onclick="addCategory()" class="bg-primary text-white px-5 py-3 rounded-xl text-sm font-medium btn-press">Tambah</button>
+                        </div>
+                        <div id="category-list" class="flex flex-wrap gap-2">
+                            <!-- Kategori akan di-inject via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Data Management -->
+                    <div class="bg-white dark:bg-darkSurface rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                            <i data-lucide="database" class="w-5 h-5 text-primary"></i> Manajemen Data (Excel)
+                        </h3>
+                        <div class="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4 mb-4 flex gap-3 text-sm text-amber-800 dark:text-amber-400">
+                            <i data-lucide="info" class="w-5 h-5 shrink-0 mt-0.5"></i>
+                            <p>Fitur Export Excel <b>tidak menyertakan file lampiran (gambar/dokumen)</b> untuk menjaga performa. Sinkronisasi import secara cerdas akan mencocokkan ID sehingga lampiran gambar Anda tetap aman dan tidak terhapus.</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <button onclick="exportToExcel()" class="flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-green-500/30 bg-green-50 dark:bg-green-900/10 rounded-xl hover:bg-green-100 dark:hover:bg-green-900/20 transition-colors btn-press text-green-700 dark:text-green-400">
+                                <i data-lucide="download" class="w-8 h-8"></i>
+                                <span class="font-medium">Backup (Export Excel)</span>
+                            </button>
+                            
+                            <label class="flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-blue-500/30 bg-blue-50 dark:bg-blue-900/10 rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/20 transition-colors btn-press text-blue-700 dark:text-blue-400 cursor-pointer">
+                                <i data-lucide="upload" class="w-8 h-8"></i>
+                                <span class="font-medium">Restore (Import Excel)</span>
+                                <input type="file" id="import-excel" accept=".xlsx, .xls" class="hidden" onchange="importFromExcel(event)">
+                            </label>
+                        </div>
+                        
+                        <div class="mt-8 border-t border-slate-100 dark:border-slate-800 pt-6">
+                            <h4 class="text-sm font-bold text-red-500 mb-2">Zona Berbahaya</h4>
+                            <button onclick="confirmResetDB()" class="bg-red-50 text-red-600 dark:bg-red-500/10 dark:text-red-400 border border-red-200 dark:border-red-500/20 px-6 py-2.5 rounded-xl font-medium btn-press w-full md:w-auto">
+                                Reset Semua Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Kebijakan Privasi & Tips Keamanan -->
+                    <div class="bg-white dark:bg-darkSurface rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-800">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-primary"></i> Kebijakan Privasi & Penyimpanan
+                        </h3>
+                        <div class="space-y-4 text-sm text-slate-600 dark:text-slate-400">
+                            <div class="bg-blue-50 dark:bg-blue-900/10 p-4 rounded-xl border border-blue-100 dark:border-blue-900/30 flex gap-3 text-blue-800 dark:text-blue-300">
+                                <i data-lucide="lock" class="w-5 h-5 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <p class="font-bold mb-1">100% Offline & Aman</p>
+                                    <p>Seluruh data aset, berkas, dan informasi yang Anda masukkan <b>disimpan secara eksklusif dan lokal di perangkat Anda saat ini</b>. Kami tidak pernah mengirimkan, menyinkronkan, atau memproses data Anda di server (cloud) mana pun. Privasi Anda terjamin.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-green-50 dark:bg-green-900/10 p-4 rounded-xl border border-green-100 dark:border-green-900/30 flex gap-3 text-green-800 dark:text-green-300">
+                                <i data-lucide="lightbulb" class="w-5 h-5 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <p class="font-bold mb-1">Rekomendasi: Gunakan URL Tautan</p>
+                                    <p>Kapasitas penyimpanan memori browser (cache lokal) cukup terbatas. Sangat disarankan untuk menggunakan opsi <b>"URL Tautan"</b> (seperti link Google Drive, Imgur, atau OneDrive) daripada "Upload Berkas" secara langsung. Hal ini bertujuan agar aplikasi tetap ringan, anti-lag, dan mencegah hilangnya gambar besar ketika cache browser dibersihkan oleh sistem operasi Anda.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- 4. MOBILE BOTTOM NAV -->
+    <nav class="md:hidden fixed bottom-0 left-0 w-full glass-nav z-40 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_40px_rgba(0,0,0,0.05)] dark:shadow-none">
+        <div class="flex items-center justify-between px-2 py-2">
+            <button onclick="switchView('dashboard')" class="nav-item-mobile flex flex-col items-center gap-1 p-2 text-slate-400 active-nav-mobile w-[20%] btn-press">
+                <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
+                <span class="text-[10px] font-medium">Home</span>
+            </button>
+            <button onclick="switchView('assets')" class="nav-item-mobile flex flex-col items-center gap-1 p-2 text-slate-400 w-[20%] btn-press">
+                <i data-lucide="box" class="w-6 h-6"></i>
+                <span class="text-[10px] font-medium">Aset</span>
+            </button>
+            
+            <!-- Floating FAB in Middle -->
+            <div class="relative -top-5 w-[20%] flex justify-center">
+                <button onclick="openModalAsset()" class="w-14 h-14 bg-primary text-white rounded-full flex items-center justify-center shadow-glow border-4 border-slate-50 dark:border-darkBg btn-press">
+                    <i data-lucide="plus" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <button onclick="switchView('reports')" class="nav-item-mobile flex flex-col items-center gap-1 p-2 text-slate-400 w-[20%] btn-press">
+                <i data-lucide="pie-chart" class="w-6 h-6"></i>
+                <span class="text-[10px] font-medium">Laporan</span>
+            </button>
+
+            <button onclick="switchView('settings')" class="nav-item-mobile flex flex-col items-center gap-1 p-2 text-slate-400 w-[20%] btn-press">
+                <i data-lucide="settings" class="w-6 h-6"></i>
+                <span class="text-[10px] font-medium">Setelan</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MODAL: ADD/EDIT ASSET & ARCHIVE -->
+    <div id="modal-asset" class="modal-overlay justify-center items-end md:items-center">
+        <div id="modal-asset-content" class="modal-content w-full md:max-w-2xl bg-white dark:bg-darkSurface rounded-t-3xl md:rounded-2xl shadow-2xl flex flex-col max-h-[95vh] md:max-h-[90vh]">
+            
+            <div id="cart-drag-handle" class="md:hidden w-full pt-3 pb-2 cursor-grab flex justify-center">
+                <div class="swipe-handle"></div>
+            </div>
+
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
+                <h3 class="text-xl font-bold" id="modal-asset-title">Tambah Aset / Arsip</h3>
+                <button onclick="closeModalAsset()" class="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-500 btn-press hidden md:block">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto pb-safe md:pb-6">
+                <form id="form-asset" class="space-y-5">
+                    <input type="hidden" id="asset-id">
+                    
+                    <!-- Basic Info -->
+                    <div class="space-y-4 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">Nama Aset / Dokumen <span class="text-red-500">*</span></label>
+                            <input type="text" id="asset-name" required class="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm" placeholder="Misal: Sertifikat Tanah / Lisensi Software">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">Kategori <span class="text-red-500">*</span></label>
+                                <select id="asset-category" required class="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary outline-none appearance-none text-sm">
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">Valuasi (Opsional)</label>
+                                <input type="number" id="asset-value" class="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm" placeholder="0">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">Tgl Diterbitkan/Beli</label>
+                                <input type="date" id="asset-purchase" class="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">Tgl Kadaluarsa</label>
+                                <input type="date" id="asset-expiry" class="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ARSIP DIGITAL / ATTACHMENT SECTION -->
+                    <div class="space-y-3 bg-primaryLight/10 dark:bg-primary/5 p-4 rounded-xl border border-primary/20">
+                        <div class="flex items-center gap-2 text-primary dark:text-primaryLight font-bold mb-2">
+                            <i data-lucide="paperclip" class="w-5 h-5"></i> Arsip Digital & Lampiran
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-2">Pilih Jenis Lampiran</label>
+                            <div class="flex bg-white dark:bg-slate-900 rounded-lg p-1 border border-slate-200 dark:border-slate-700">
+                                <button type="button" onclick="toggleAttachment('none')" id="btn-att-none" class="flex-1 py-2 text-xs font-medium rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 transition-colors">Tidak Ada</button>
+                                <button type="button" onclick="toggleAttachment('file')" id="btn-att-file" class="flex-1 py-2 text-xs font-medium rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">Upload Berkas</button>
+                                <button type="button" onclick="toggleAttachment('url')" id="btn-att-url" class="flex-1 py-2 text-xs font-medium rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">URL Tautan</button>
+                            </div>
+                        </div>
+
+                        <!-- Panel Upload File -->
+                        <div id="panel-att-file" class="hidden mt-3 p-4 border border-dashed border-primary/40 rounded-xl bg-white/50 dark:bg-slate-900/50 text-center">
+                            <input type="file" id="asset-att-file" class="hidden" accept="image/*,application/pdf">
+                            <label for="asset-att-file" class="cursor-pointer flex flex-col items-center gap-2 text-primary hover:text-primaryLight transition-colors">
+                                <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                                    <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                                </div>
+                                <span class="font-medium text-sm" id="label-att-file">Pilih File (Gambar/PDF max 5MB)</span>
+                                <span class="text-[10px] text-slate-500">Gambar akan otomatis tampil sebagai cover.</span>
+                            </label>
+                            <!-- Hidden input for base64 storage -->
+                            <input type="hidden" id="asset-att-base64">
+                            <input type="hidden" id="asset-att-filename">
+                            <input type="hidden" id="asset-att-filetype">
+                            
+                            <!-- Preview if Image -->
+                            <div id="att-image-preview-container" class="mt-3 hidden">
+                                <img id="att-image-preview" class="max-h-32 mx-auto rounded-lg shadow-sm border border-slate-200 dark:border-slate-700">
+                            </div>
+                        </div>
+
+                        <!-- Panel URL -->
+                        <div id="panel-att-url" class="hidden mt-3">
+                            <input type="url" id="asset-att-url" class="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm" placeholder="https://drive.google.com/... atau URL lainnya">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1">Catatan</label>
+                        <textarea id="asset-notes" rows="2" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary outline-none resize-none text-sm" placeholder="Informasi detail, serial key, dll..."></textarea>
+                    </div>
+                </form>
+            </div>
+
+            <div class="p-4 md:p-6 border-t border-slate-100 dark:border-slate-800 flex gap-3 bg-white dark:bg-darkSurface mt-auto pb-safe">
+                <button type="button" onclick="closeModalAsset()" class="px-5 py-3 rounded-xl font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 btn-press">Batal</button>
+                <button type="button" onclick="saveAsset()" class="flex-1 px-4 py-3 rounded-xl font-medium bg-primary text-white shadow-glow btn-press">Simpan Data</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: VIEW ATTACHMENT -->
+    <div id="modal-view-att" class="modal-overlay justify-center items-center z-[60]">
+        <div class="modal-content w-[95%] md:w-3/4 h-[80vh] bg-white dark:bg-darkSurface rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
+                <h3 class="text-sm font-bold truncate pr-4" id="view-att-title">Lampiran</h3>
+                <div class="flex gap-2">
+                    <button id="btn-download-att" class="p-1.5 bg-primary/10 text-primary rounded-lg btn-press tooltip" title="Download">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="document.getElementById('modal-view-att').classList.remove('active')" class="p-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg btn-press">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex-1 bg-slate-200 dark:bg-slate-900 flex items-center justify-center p-2 overflow-auto relative" id="view-att-content">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- FILE: source/assets/js/app.js START -->
+    <script>
+        // --- 1. INITIALIZATION & UTILS ---
+        let currentView = 'dashboard';
+        let db;
+        const DB_NAME = 'AsetSyncDB_Final'; // Updated DB name for fresh start
+        const DB_VERSION = 1;
+        const STORE_NAME = 'assets';
+
+        const formatRp = (num) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num || 0);
+        
+        const formatDateID = (dateStr) => {
+            if (!dateStr) return '-';
+            const parts = dateStr.split('-');
+            if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            return dateStr;
+        };
+
+        const debounce = (func, wait) => {
+            let timeout;
+            return function(...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), wait);
+            };
+        };
+
+        const showToast = (message, type = 'success') => {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type === 'error' ? '!border-red-500' : type === 'info' ? '!border-blue-500' : ''}`;
+            const icon = type === 'success' ? '<i data-lucide="check-circle" class="w-5 h-5 text-green-500"></i>' : 
+                         type === 'error' ? '<i data-lucide="x-circle" class="w-5 h-5 text-red-500"></i>' : 
+                         '<i data-lucide="info" class="w-5 h-5 text-blue-500"></i>';
+            toast.innerHTML = `${icon} <span class="text-sm font-medium">${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.style.animation = 'fadeOutRight 0.3s ease forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        };
+
+        const toggleLoading = (show) => {
+            document.getElementById('loading-overlay').style.display = show ? 'flex' : 'none';
+        };
+
+        // --- CUSTOM CONFIRM MODAL LOGIC ---
+        let confirmActionCallback = null;
+        
+        const openConfirmModal = (title, message, isDangerous, callback) => {
+            document.getElementById('confirm-title').innerText = title;
+            document.getElementById('confirm-message').innerText = message;
+            
+            const btn = document.getElementById('confirm-action-btn');
+            const icon = document.getElementById('confirm-icon');
+            
+            if(isDangerous) {
+                btn.className = "flex-1 py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl font-medium btn-press shadow-glow transition-colors";
+                icon.className = "w-16 h-16 rounded-full bg-red-50 dark:bg-red-900/20 text-red-500 flex items-center justify-center mb-4";
+                icon.innerHTML = '<i data-lucide="alert-triangle" class="w-8 h-8"></i>';
+            } else {
+                btn.className = "flex-1 py-3 bg-primary hover:bg-primaryLight text-white rounded-xl font-medium btn-press shadow-glow transition-colors";
+                icon.className = "w-16 h-16 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-500 flex items-center justify-center mb-4";
+                icon.innerHTML = '<i data-lucide="help-circle" class="w-8 h-8"></i>';
+            }
+            
+            confirmActionCallback = callback;
+            document.getElementById('modal-confirm').classList.add('active');
+            lucide.createIcons();
+        };
+
+        const closeConfirmModal = () => {
+            document.getElementById('modal-confirm').classList.remove('active');
+            confirmActionCallback = null;
+        };
+
+        document.getElementById('confirm-action-btn').addEventListener('click', () => {
+            if(confirmActionCallback) confirmActionCallback();
+            closeConfirmModal();
+        });
+
+
+        // --- 2. INDEXED DB WRAPPER ---
+        const initDB = () => {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onerror = () => reject("DB Error");
+                request.onsuccess = (e) => { db = e.target.result; resolve(db); };
+                request.onupgradeneeded = (e) => {
+                    const database = e.target.result;
+                    if (!database.objectStoreNames.contains(STORE_NAME)) {
+                        database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+            });
+        };
+
+        const dbOps = {
+            getAll: () => new Promise((resolve) => {
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const req = tx.objectStore(STORE_NAME).getAll();
+                req.onsuccess = () => resolve(req.result.sort((a,b) => b.id - a.id));
+            }),
+            add: (data) => new Promise((resolve) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).put(data);
+                tx.oncomplete = () => resolve(true);
+            }),
+            delete: (id) => new Promise((resolve) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).delete(id);
+                tx.oncomplete = () => resolve(true);
+            }),
+            clearAll: () => new Promise((resolve) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).clear();
+                tx.oncomplete = () => resolve(true);
+            })
+        };
+
+        // --- 2.5 DUMMY DATA INJECTION ---
+        const checkAndInjectDummy = async () => {
+            const hasInitialized = localStorage.getItem('asetsync_dummy_injected_final');
+            if (!hasInitialized) {
+                // Generate a transparent placeholder image to test cover feature
+                const dummyImgBPKB = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMjAwIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZTExZDQ4Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjI0IiBmaWxsPSIjZmZmIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5CUEtCIEtFTkRBUkFBTjwvdGV4dD48L3N2Zz4=";
+                const dummyImgMac = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMjAwIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjOTRjM2I4Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjI0IiBmaWxsPSIjMGYxNzJhIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5NQUNCT09LIFBSTzwvdGV4dD48L3N2Zz4=";
+                
+                const dummyData = [
+                    {
+                        id: Date.now() - 3000,
+                        name: "BPKB Kendaraan Dinas (Innova Zenix)",
+                        category: "Dokumen Legal",
+                        value: 450000000,
+                        purchaseDate: "2024-02-15",
+                        expiryDate: "",
+                        notes: "Kendaraan operasional direksi. Disimpan di brankas kantor pusat.",
+                        attachmentType: "file",
+                        attachmentData: dummyImgBPKB,
+                        attachmentName: "bpkb_zenix.jpg",
+                        attachmentFileType: "image/jpeg"
+                    },
+                    {
+                        id: Date.now() - 2000,
+                        name: "MacBook Pro 16-inch M3 Max (Aset IT)",
+                        category: "Hardware",
+                        value: 65000000,
+                        purchaseDate: "2025-08-20",
+                        expiryDate: "",
+                        notes: "Digunakan oleh Lead Developer. Garansi resmi iBox 1 Tahun.",
+                        attachmentType: "file",
+                        attachmentData: dummyImgMac,
+                        attachmentName: "macbook_pro.jpg",
+                        attachmentFileType: "image/jpeg"
+                    },
+                    {
+                        id: Date.now() - 1000,
+                        name: "Lisensi Microsoft 365 Business (50 User)",
+                        category: "Software",
+                        value: 35000000,
+                        purchaseDate: "2026-03-01",
+                        expiryDate: "2027-03-01",
+                        notes: "Diperpanjang setiap tahun.",
+                        attachmentType: "none",
+                        attachmentData: "",
+                        attachmentName: "",
+                        attachmentFileType: ""
+                    }
+                ];
+                
+                for (let data of dummyData) { await dbOps.add(data); }
+                localStorage.setItem('asetsync_dummy_injected_final', 'true');
+            }
+        };
+
+        // --- 3. THEME & BRANDING LOGIC ---
+        const applySettings = () => {
+            const savedColor = localStorage.getItem('asetsync_primary') || '#4f46e5';
+            document.documentElement.style.setProperty('--color-primary', savedColor);
+            document.getElementById('meta-theme-color').setAttribute('content', savedColor);
+            
+            if(document.getElementById('setting-color')) {
+                document.getElementById('setting-color').value = savedColor;
+                document.getElementById('color-hex-display').innerText = savedColor;
+            }
+
+            const savedName = localStorage.getItem('asetsync_name') || 'AsetSync';
+            document.getElementById('brand-name-desktop').innerText = savedName;
+            document.getElementById('brand-name-mobile').innerText = savedName;
+            document.getElementById('app-title').innerText = `${savedName} - Digital Asset Manager`;
+            if(document.getElementById('setting-app-name')) document.getElementById('setting-app-name').value = savedName;
+
+            applyAppLogo();
+        };
+
+        const toggleDarkMode = () => {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+            if(currentView === 'reports') loadReports();
+        };
+
+        const getCustomLogoData = () => {
+            const logoType = localStorage.getItem('asetsync_logo_type');
+            const logoData = localStorage.getItem('asetsync_logo_data');
+            return { type: logoType, data: logoData };
+        };
+
+        const applyAppLogo = () => {
+            const logo = getCustomLogoData();
+            const iconD = document.getElementById('brand-icon-desktop');
+            const iconM = document.getElementById('brand-icon-mobile');
+            const containerD = document.getElementById('brand-logo-container-desktop');
+            const containerM = document.getElementById('brand-logo-container-mobile');
+
+            containerD.innerHTML = '<i data-lucide="layers" class="w-6 h-6" id="brand-icon-desktop"></i>';
+            containerM.innerHTML = '<i data-lucide="layers" class="w-5 h-5" id="brand-icon-mobile"></i>';
+            containerD.classList.add('p-2'); 
+            containerM.classList.add('p-1.5');
+            
+            if (logo.data) {
+                const imgHTMLD = `<img src="${logo.data}" class="w-full h-full object-cover bg-white" alt="Logo">`;
+                const imgHTMLM = `<img src="${logo.data}" class="w-full h-full object-cover bg-white" alt="Logo">`;
+                containerD.innerHTML = imgHTMLD;
+                containerM.innerHTML = imgHTMLM;
+                containerD.classList.remove('p-2');
+                containerM.classList.remove('p-1.5');
+            }
+            lucide.createIcons();
+        };
+
+        // --- 4. ANTI-LAG: IMAGE COMPRESSION ---
+        const compressImage = (file, maxWidth = 1024, quality = 0.8) => {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = event => {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const dataUrl = canvas.toDataURL('image/webp', quality);
+                        resolve(dataUrl);
+                    };
+                    img.onerror = (e) => reject("Invalid image");
+                };
+                reader.onerror = (e) => reject("File reading error");
+            });
+        };
+
+        // --- 5. CATEGORY MANAGEMENT ---
+        const defaultCategories = ['Software', 'Dokumen Legal', 'Hardware', 'Subscription', 'Lainnya'];
+        const loadCategories = () => {
+            const categories = JSON.parse(localStorage.getItem('asetsync_categories')) || defaultCategories;
+            
+            const listEl = document.getElementById('category-list');
+            if(listEl) {
+                listEl.innerHTML = categories.map(c => `
+                    <div class="flex items-center gap-2 px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-sm border border-slate-200 dark:border-slate-700">
+                        <span>${c}</span>
+                        ${categories.length > 1 ? `<button type="button" onclick="confirmDeleteCategory('${c}')" class="text-red-500 hover:text-red-700 ml-1 btn-press"><i data-lucide="x" class="w-3 h-3"></i></button>` : ''}
+                    </div>
+                `).join('');
+            }
+
+            const filterEl = document.getElementById('filter-category');
+            if(filterEl) {
+                const currentFilter = filterEl.value;
+                filterEl.innerHTML = `<option value="all">Semua Kategori</option>` + categories.map(c => `<option value="${c}">${c}</option>`).join('');
+                if(categories.includes(currentFilter) || currentFilter === 'all') filterEl.value = currentFilter;
+            }
+
+            const formSelectEl = document.getElementById('asset-category');
+            if(formSelectEl) {
+                const currentVal = formSelectEl.value;
+                formSelectEl.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join('');
+                if(categories.includes(currentVal)) formSelectEl.value = currentVal;
+            }
+            lucide.createIcons();
+        };
+
+        const addCategory = () => {
+            const input = document.getElementById('new-category-input');
+            const newCat = input.value.trim();
+            if(!newCat) return;
+            let categories = JSON.parse(localStorage.getItem('asetsync_categories')) || defaultCategories;
+            if(!categories.some(c => c.toLowerCase() === newCat.toLowerCase())) {
+                categories.push(newCat);
+                localStorage.setItem('asetsync_categories', JSON.stringify(categories));
+                input.value = '';
+                loadCategories();
+                showToast('Kategori baru ditambahkan');
+            } else {
+                showToast('Kategori sudah ada', 'error');
+            }
+        };
+
+        const confirmDeleteCategory = (catName) => {
+            openConfirmModal('Hapus Kategori', `Yakin ingin menghapus kategori "${catName}"? Jika ada aset dalam kategori ini, disarankan untuk mengedit aset tersebut setelahnya.`, true, () => {
+                let categories = JSON.parse(localStorage.getItem('asetsync_categories')) || defaultCategories;
+                categories = categories.filter(c => c !== catName);
+                localStorage.setItem('asetsync_categories', JSON.stringify(categories));
+                loadCategories();
+                loadAssets();
+                showToast(`Kategori ${catName} dihapus`);
+            });
+        };
+
+        // --- 6. CORE LOGIC (DASHBOARD & ASSETS) ---
+        const switchView = (viewName) => {
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('bg-primary/10', 'text-primary', 'dark:bg-primary/20');
+                el.classList.add('text-slate-500', 'dark:text-slate-400');
+            });
+            const activeDesktop = document.getElementById(`nav-${viewName}`);
+            if(activeDesktop) {
+                activeDesktop.classList.add('bg-primary/10', 'text-primary', 'dark:bg-primary/20');
+                activeDesktop.classList.remove('text-slate-500', 'dark:text-slate-400');
+            }
+
+            document.querySelectorAll('.nav-item-mobile').forEach(el => {
+                el.classList.remove('text-primary');
+                el.classList.add('text-slate-400');
+            });
+            const activeMobileIndex = { 'dashboard':0, 'assets':1, 'reports':2, 'settings':3 }[viewName];
+            const mobileBtns = document.querySelectorAll('.nav-item-mobile');
+            if(mobileBtns[activeMobileIndex]) mobileBtns[activeMobileIndex].classList.add('text-primary');
+
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden-view'));
+            document.getElementById(`view-${viewName}`).classList.remove('hidden-view');
+            
+            const titles = { 'dashboard': 'Dashboard', 'assets': 'Daftar Aset & Arsip', 'reports': 'Laporan', 'settings': 'Pengaturan' };
+            document.getElementById('page-title').innerText = titles[viewName];
+            document.getElementById('main-scroll-area').scrollTop = 0;
+            
+            currentView = viewName;
+            if(viewName === 'dashboard') loadDashboard();
+            if(viewName === 'assets') loadAssets();
+            if(viewName === 'reports') loadReports();
+            if(viewName === 'settings') initSettingsView();
+        };
+
+        const loadDashboard = async () => {
+            const assets = await dbOps.getAll();
+            let totalValue = 0, activeCount = 0, expiringCount = 0, archiveCount = 0;
+            const today = new Date();
+            const next30Days = new Date(); next30Days.setDate(today.getDate() + 30);
+
+            let recentHTML = ''; let recentMobileHTML = '';
+
+            assets.forEach((a, index) => {
+                totalValue += Number(a.value || 0);
+                if(a.attachmentType && a.attachmentType !== 'none') archiveCount++;
+                
+                let isExpired = false, isExpiring = false;
+                if(a.expiryDate) {
+                    const expDate = new Date(a.expiryDate);
+                    if(expDate < today) isExpired = true;
+                    else if(expDate <= next30Days) { isExpiring = true; expiringCount++; }
+                    else activeCount++;
+                } else { activeCount++; }
+
+                if(index < 5) {
+                    const statusBadge = isExpired ? '<span class="px-2 py-1 bg-red-100 text-red-600 rounded text-[10px] font-bold">Expired</span>' : 
+                                      isExpiring ? '<span class="px-2 py-1 bg-amber-100 text-amber-600 rounded text-[10px] font-bold">Expiring</span>' :
+                                      '<span class="px-2 py-1 bg-green-100 text-green-600 rounded text-[10px] font-bold">Aktif</span>';
+                    
+                    const attIcon = a.attachmentType && a.attachmentType !== 'none' ? `<div class="bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 p-1.5 rounded-lg tooltip cursor-help" title="Ada Lampiran"><i data-lucide="paperclip" class="w-4 h-4"></i></div>` : `<div class="text-slate-300 dark:text-slate-600 p-1.5"><i data-lucide="file-minus" class="w-4 h-4"></i></div>`;
+
+                    recentHTML += `
+                        <tr class="border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                            <td class="py-3 px-4">
+                                <p class="font-bold text-sm text-slate-800 dark:text-slate-200 truncate max-w-[200px]">${a.name}</p>
+                                <p class="text-xs text-slate-500 font-medium">${formatRp(a.value)}</p>
+                            </td>
+                            <td class="py-3 px-4 text-xs text-slate-600 dark:text-slate-400 font-medium"><span class="bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">${a.category}</span></td>
+                            <td class="py-3 px-4">${attIcon}</td>
+                            <td class="py-3 px-4">${statusBadge}</td>
+                        </tr>
+                    `;
+
+                    recentMobileHTML += `
+                        <div class="p-4 flex items-center justify-between">
+                            <div class="flex items-center gap-3 w-[70%]">
+                                <div class="shrink-0">${attIcon}</div>
+                                <div class="w-full">
+                                    <p class="font-bold text-sm text-slate-800 dark:text-slate-200 truncate w-full">${a.name}</p>
+                                    <p class="text-[10px] text-slate-500">${formatRp(a.value)} • ${a.category}</p>
+                                </div>
+                            </div>
+                            <div class="shrink-0">${statusBadge}</div>
+                        </div>
+                    `;
+                }
+            });
+
+            document.getElementById('stat-total').innerText = assets.length;
+            document.getElementById('stat-archives').innerText = archiveCount;
+            document.getElementById('stat-expiring').innerText = expiringCount;
+            document.getElementById('stat-value').innerText = formatRp(totalValue);
+            
+            document.getElementById('dashboard-recent-desktop').innerHTML = recentHTML || `<tr><td colspan="4" class="text-center py-6 text-slate-500 text-sm">Belum ada data.</td></tr>`;
+            document.getElementById('dashboard-recent-mobile').innerHTML = recentMobileHTML || `<div class="p-6 text-center text-slate-500 text-sm">Belum ada data.</div>`;
+            lucide.createIcons();
+        };
+
+        const renderAssetCards = (filteredAssets) => {
+            const grid = document.getElementById('asset-grid');
+            const emptyState = document.getElementById('empty-state');
+            
+            if(filteredAssets.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            } 
+            
+            emptyState.classList.add('hidden');
+            const fragment = document.createDocumentFragment();
+            const today = new Date();
+            const displayLimit = 100; 
+            const assetsToRender = filteredAssets.slice(0, displayLimit);
+
+            assetsToRender.forEach(a => {
+                const card = document.createElement('div');
+                card.className = "asset-card bg-white dark:bg-darkSurface border border-slate-100 dark:border-slate-800 rounded-2xl shadow-sm relative flex flex-col h-full overflow-hidden transition-all hover:shadow-md";
+                
+                let isExpired = false;
+                let expText = "Tanpa Expiry";
+                let statusClass = "text-slate-500";
+                
+                if(a.expiryDate) {
+                    const expDate = new Date(a.expiryDate);
+                    if(expDate < today) {
+                        expText = "Expired"; statusClass = "text-red-500 font-bold";
+                    } else {
+                        expText = `Exp: ${formatDateID(a.expiryDate)}`; statusClass = "text-green-600 font-medium";
+                    }
+                }
+
+                // Check Attachment for Image Cover
+                let coverHTML = '';
+                let attBtnHTML = '';
+                const safeData = a.attachmentData ? a.attachmentData.replace(/'/g, "\\'") : '';
+                const safeName = (a.attachmentName || 'Lampiran').replace(/'/g, "\\'");
+
+                const isImageFile = a.attachmentType === 'file' && a.attachmentFileType && a.attachmentFileType.startsWith('image/') && a.attachmentData;
+                const isImageUrl = a.attachmentType === 'url' && a.attachmentData && a.attachmentData.match(/\.(jpeg|jpg|gif|png|webp|bmp)($|\?)/i);
+
+                if(isImageFile || isImageUrl) {
+                    // IMAGE COVER MODE
+                    coverHTML = `
+                        <div class="asset-image-container w-full h-36 bg-slate-100 dark:bg-slate-800 cursor-pointer border-b border-slate-100 dark:border-slate-800 shrink-0" onclick="viewAttachment('${safeData}', '${a.attachmentType}', '${a.attachmentFileType || ''}', '${safeName}')">
+                            <img src="${a.attachmentData}" class="w-full h-full object-cover">
+                            <div class="asset-card-overlay">
+                                <span class="bg-black/60 text-white px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1 backdrop-blur-sm"><i data-lucide="${isImageUrl ? 'external-link' : 'zoom-in'}" class="w-3 h-3"></i> ${isImageUrl ? 'Buka Tautan' : 'Perbesar'}</span>
+                            </div>
+                        </div>
+                    `;
+                } else if(a.attachmentType && a.attachmentType !== 'none' && a.attachmentData) {
+                    // REGULAR BUTTON MODE (PDF, URL, etc)
+                    attBtnHTML = `
+                        <button onclick="viewAttachment('${safeData}', '${a.attachmentType}', '${a.attachmentFileType || ''}', '${safeName}')" class="mt-3 w-full py-2 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/20 dark:hover:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 btn-press border border-blue-100 dark:border-blue-900/30">
+                            <i data-lucide="${a.attachmentType === 'url' ? 'external-link' : 'file-text'}" class="w-4 h-4"></i> Lihat ${a.attachmentType === 'url' ? 'Tautan' : 'Arsip Dokumen'}
+                        </button>
+                    `;
+                }
+
+                card.innerHTML = `
+                    ${coverHTML}
+                    <div class="p-4 flex flex-col flex-1">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-[10px] font-bold tracking-wider uppercase bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md text-slate-600 dark:text-slate-400">${a.category}</span>
+                            <span class="text-[10px] ${statusClass} bg-slate-50 dark:bg-slate-800/50 px-2 py-1 rounded border border-slate-100 dark:border-slate-700">${expText}</span>
+                        </div>
+                        <h4 class="font-bold text-slate-800 dark:text-white line-clamp-2 leading-snug mb-1 flex-1" title="${a.name}">${a.name}</h4>
+                        ${a.value ? `<p class="text-sm font-semibold text-primary mb-2">${formatRp(a.value)}</p>` : ''}
+                        
+                        ${attBtnHTML}
+
+                        <div class="mt-4 pt-4 border-t border-slate-50 dark:border-slate-800/50 flex gap-2">
+                            <button onclick='editAsset(${JSON.stringify(a).replace(/'/g, "&#39;")})' class="flex-1 py-2 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl text-sm font-medium transition-colors flex items-center justify-center gap-1 btn-press">
+                                <i data-lucide="edit-2" class="w-4 h-4"></i> Edit
+                            </button>
+                            <button onclick="confirmDeleteAsset(${a.id}, '${a.name.replace(/'/g, "\\'")}')" class="py-2 px-3 bg-red-50 hover:bg-red-100 dark:bg-red-900/10 dark:hover:bg-red-900/20 text-red-600 dark:text-red-400 rounded-xl transition-colors btn-press tooltip" title="Hapus">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                fragment.appendChild(card);
+            });
+
+            grid.innerHTML = '';
+            grid.appendChild(fragment);
+            
+            if(filteredAssets.length > displayLimit) {
+                const info = document.createElement('div');
+                info.className = "col-span-full text-center py-4 text-xs text-slate-500 bg-slate-100 dark:bg-slate-800 rounded-xl";
+                info.innerText = `Menampilkan ${displayLimit} dari ${filteredAssets.length} data. (Optimasi Performa)`;
+                grid.appendChild(info);
+            }
+            lucide.createIcons();
+        };
+
+        const confirmDeleteAsset = (id, name) => {
+            openConfirmModal('Hapus Aset', `Yakin ingin menghapus data "${name}" secara permanen?`, true, () => {
+                dbOps.delete(id).then(() => {
+                    loadAssets(); 
+                    loadDashboard(); 
+                    showToast('Data berhasil dihapus');
+                });
+            });
+        };
+
+        const loadAssets = async () => {
+            const assets = await dbOps.getAll();
+            const searchTerm = document.getElementById('search-asset').value.toLowerCase();
+            const catFilter = document.getElementById('filter-category').value;
+            
+            const filtered = assets.filter(a => {
+                const matchSearch = a.name.toLowerCase().includes(searchTerm) || (a.notes && a.notes.toLowerCase().includes(searchTerm));
+                const matchCat = catFilter === 'all' || a.category === catFilter;
+                return matchSearch && matchCat;
+            });
+
+            renderAssetCards(filtered);
+        };
+
+        document.getElementById('search-asset').addEventListener('input', debounce(loadAssets, 300));
+        document.getElementById('filter-category').addEventListener('change', loadAssets);
+
+        // --- 7. ATTACHMENT / DIGITAL ARCHIVE LOGIC ---
+        let currentAttachmentType = 'none';
+
+        const toggleAttachment = (type) => {
+            currentAttachmentType = type;
+            const btnNone = document.getElementById('btn-att-none');
+            const btnFile = document.getElementById('btn-att-file');
+            const btnUrl = document.getElementById('btn-att-url');
+            const panelFile = document.getElementById('panel-att-file');
+            const panelUrl = document.getElementById('panel-att-url');
+
+            [btnNone, btnFile, btnUrl].forEach(btn => {
+                btn.className = "flex-1 py-2 text-xs font-medium rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors";
+            });
+            panelFile.classList.add('hidden');
+            panelUrl.classList.add('hidden');
+
+            if(type === 'none') {
+                btnNone.className = "flex-1 py-2 text-xs font-medium rounded-md bg-white dark:bg-darkSurface shadow text-slate-800 dark:text-slate-200 transition-colors";
+            } else if (type === 'file') {
+                btnFile.className = "flex-1 py-2 text-xs font-medium rounded-md bg-white dark:bg-darkSurface shadow text-slate-800 dark:text-slate-200 transition-colors";
+                panelFile.classList.remove('hidden');
+            } else if (type === 'url') {
+                btnUrl.className = "flex-1 py-2 text-xs font-medium rounded-md bg-white dark:bg-darkSurface shadow text-slate-800 dark:text-slate-200 transition-colors";
+                panelUrl.classList.remove('hidden');
+            }
+        };
+
+        document.getElementById('asset-att-file').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if(!file) return;
+
+            if(file.size > 5 * 1024 * 1024) {
+                showToast('Ukuran file maksimal 5MB.', 'error');
+                this.value = ''; return;
+            }
+
+            document.getElementById('label-att-file').innerText = file.name;
+            document.getElementById('asset-att-filename').value = file.name;
+            document.getElementById('asset-att-filetype').value = file.type;
+
+            const previewImg = document.getElementById('att-image-preview');
+            const previewContainer = document.getElementById('att-image-preview-container');
+            previewImg.className = 'max-h-32 mx-auto rounded-lg shadow-sm border border-slate-200 dark:border-slate-700 object-contain';
+
+            toggleLoading(true);
+            try {
+                if(file.type.startsWith('image/')) {
+                    const compressedBase64 = await compressImage(file, 1200, 0.7);
+                    document.getElementById('asset-att-base64').value = compressedBase64;
+                    previewImg.src = compressedBase64;
+                    previewContainer.classList.remove('hidden');
+                } else if (file.type === 'application/pdf') {
+                    const reader = new FileReader();
+                    reader.readAsDataURL(file);
+                    reader.onload = () => {
+                        document.getElementById('asset-att-base64').value = reader.result;
+                        previewImg.src = 'https://upload.wikimedia.org/wikipedia/commons/8/87/PDF_file_icon.svg';
+                        previewImg.classList.add('p-2', 'bg-white');
+                        previewContainer.classList.remove('hidden');
+                        toggleLoading(false);
+                    };
+                    return; 
+                } else {
+                    document.getElementById('asset-att-base64').value = '';
+                    previewContainer.classList.add('hidden');
+                    showToast('Format file tidak didukung', 'error');
+                }
+            } catch (err) {
+                showToast('Gagal memproses file', 'error');
+            }
+            toggleLoading(false);
+        });
+
+        const saveAsset = async () => {
+            const form = document.getElementById('form-asset');
+            if(!document.getElementById('asset-name').value || !document.getElementById('asset-category').value) {
+                showToast('Isi form yang wajib (*)', 'error'); return;
+            }
+
+            const isEdit = document.getElementById('asset-id').value !== '';
+            
+            let attData = '';
+            let attName = '';
+            let attFileType = '';
+
+            if (currentAttachmentType === 'file') {
+                attData = document.getElementById('asset-att-base64').value;
+                attName = document.getElementById('asset-att-filename').value;
+                attFileType = document.getElementById('asset-att-filetype').value;
+            } else if (currentAttachmentType === 'url') {
+                attData = document.getElementById('asset-att-url').value;
+            }
+
+            const data = {
+                id: isEdit ? Number(document.getElementById('asset-id').value) : Date.now(),
+                name: document.getElementById('asset-name').value,
+                category: document.getElementById('asset-category').value,
+                value: Number(document.getElementById('asset-value').value || 0),
+                purchaseDate: document.getElementById('asset-purchase').value,
+                expiryDate: document.getElementById('asset-expiry').value,
+                notes: document.getElementById('asset-notes').value,
+                
+                attachmentType: currentAttachmentType,
+                attachmentData: attData,
+                attachmentName: attName,
+                attachmentFileType: attFileType
+            };
+
+            toggleLoading(true);
+            await dbOps.add(data);
+            toggleLoading(false);
+
+            closeModalAsset();
+            showToast(isEdit ? 'Data diperbarui' : 'Data ditambahkan');
+            
+            if(currentView === 'dashboard') loadDashboard();
+            if(currentView === 'assets') loadAssets();
+        };
+
+        const openModalAsset = () => {
+            document.getElementById('form-asset').reset();
+            document.getElementById('asset-id').value = '';
+            document.getElementById('modal-asset-title').innerText = "Tambah Aset / Arsip";
+            
+            toggleAttachment('none');
+            document.getElementById('asset-att-base64').value = '';
+            document.getElementById('asset-att-filename').value = '';
+            document.getElementById('label-att-file').innerText = "Pilih File (Gambar/PDF max 5MB)";
+            document.getElementById('att-image-preview-container').classList.add('hidden');
+
+            document.getElementById('modal-asset').classList.add('active');
+        };
+
+        const editAsset = (asset) => {
+            openModalAsset();
+            document.getElementById('modal-asset-title').innerText = "Edit Data";
+            document.getElementById('asset-id').value = asset.id;
+            document.getElementById('asset-name').value = asset.name;
+            document.getElementById('asset-category').value = asset.category;
+            document.getElementById('asset-value').value = asset.value || '';
+            document.getElementById('asset-purchase').value = asset.purchaseDate || '';
+            document.getElementById('asset-expiry').value = asset.expiryDate || '';
+            document.getElementById('asset-notes').value = asset.notes || '';
+
+            toggleAttachment(asset.attachmentType || 'none');
+            if(asset.attachmentType === 'url') {
+                document.getElementById('asset-att-url').value = asset.attachmentData;
+            } else if (asset.attachmentType === 'file') {
+                document.getElementById('asset-att-base64').value = asset.attachmentData;
+                document.getElementById('asset-att-filename').value = asset.attachmentName || 'file_tersimpan';
+                document.getElementById('asset-att-filetype').value = asset.attachmentFileType || '';
+                document.getElementById('label-att-file').innerText = asset.attachmentName || "File tersimpan (Pilih baru untuk ganti)";
+                
+                const previewImg = document.getElementById('att-image-preview');
+                const previewContainer = document.getElementById('att-image-preview-container');
+                previewImg.className = 'max-h-32 mx-auto rounded-lg shadow-sm border border-slate-200 dark:border-slate-700 object-contain';
+
+                if(asset.attachmentFileType && asset.attachmentFileType.startsWith('image/') && asset.attachmentData) {
+                    previewImg.src = asset.attachmentData;
+                    previewContainer.classList.remove('hidden');
+                } else if (asset.attachmentFileType === 'application/pdf' && asset.attachmentData) {
+                    previewImg.src = 'https://upload.wikimedia.org/wikipedia/commons/8/87/PDF_file_icon.svg';
+                    previewImg.classList.add('p-2', 'bg-white');
+                    previewContainer.classList.remove('hidden');
+                }
+            }
+        };
+
+        const closeModalAsset = () => {
+            document.getElementById('modal-asset').classList.remove('active');
+        };
+
+        const viewAttachment = (dataStr, type, fileType, name) => {
+            if(type === 'url') {
+                window.open(dataStr, '_blank');
+                return;
+            }
+
+            if(type === 'file') {
+                const modal = document.getElementById('modal-view-att');
+                const contentContainer = document.getElementById('view-att-content');
+                document.getElementById('view-att-title').innerText = name || 'Lampiran Berkas';
+                
+                contentContainer.innerHTML = ''; 
+
+                if(fileType.startsWith('image/')) {
+                    contentContainer.innerHTML = `<img src="${dataStr}" class="max-w-full max-h-full object-contain rounded">`;
+                } else if (fileType === 'application/pdf') {
+                    contentContainer.innerHTML = `
+                        <object data="${dataStr}#view=FitH" type="application/pdf" class="w-full h-full rounded bg-white">
+                            <embed src="${dataStr}#view=FitH" type="application/pdf" class="w-full h-full rounded bg-white" />
+                        </object>
+                    `;
+                } else {
+                    contentContainer.innerHTML = `
+                        <div class="text-center text-slate-500">
+                            <i data-lucide="file" class="w-16 h-16 mx-auto mb-2 text-slate-300"></i>
+                            <p>Preview tidak tersedia untuk format ini.</p>
+                            <p class="text-sm mt-2">Silakan download untuk melihat.</p>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                }
+
+                const btnDownload = document.getElementById('btn-download-att');
+                btnDownload.onclick = () => {
+                    const a = document.createElement("a");
+                    a.href = dataStr;
+                    a.download = name || "lampiran_download";
+                    a.click();
+                };
+
+                modal.classList.add('active');
+            }
+        };
+
+        // --- 8. SETTINGS LOGIC (LOGO & EXCEL) ---
+        let settingLogoType = 'file';
+
+        const initSettingsView = () => {
+            const logo = getCustomLogoData();
+            if(logo.data) {
+                toggleSettingLogoType(logo.type || 'file');
+                document.getElementById('setting-logo-preview').src = logo.data;
+                document.getElementById('setting-logo-preview').classList.remove('hidden');
+                document.getElementById('setting-logo-icon').classList.add('hidden');
+                if(logo.type === 'url') document.getElementById('input-setting-logo-url').value = logo.data;
+            } else {
+                toggleSettingLogoType('file');
+                document.getElementById('setting-logo-preview').classList.add('hidden');
+                document.getElementById('setting-logo-icon').classList.remove('hidden');
+            }
+        };
+
+        const toggleSettingLogoType = (type) => {
+            settingLogoType = type;
+            const btnF = document.getElementById('btn-setting-logo-file');
+            const btnU = document.getElementById('btn-setting-logo-url');
+            
+            if(type === 'file') {
+                btnF.className = "px-3 py-1.5 text-xs font-medium rounded-md bg-white dark:bg-darkSurface shadow text-slate-800 dark:text-slate-200 transition-colors";
+                btnU.className = "px-3 py-1.5 text-xs font-medium rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors";
+                document.getElementById('setting-logo-input-file').classList.remove('hidden');
+                document.getElementById('setting-logo-input-url').classList.add('hidden');
+            } else {
+                btnU.className = "px-3 py-1.5 text-xs font-medium rounded-md bg-white dark:bg-darkSurface shadow text-slate-800 dark:text-slate-200 transition-colors";
+                btnF.className = "px-3 py-1.5 text-xs font-medium rounded-md text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors";
+                document.getElementById('setting-logo-input-file').classList.add('hidden');
+                document.getElementById('setting-logo-input-url').classList.remove('hidden');
+            }
+        };
+
+        document.getElementById('input-setting-logo-file').addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if(!file) return;
+            if(file.size > 2 * 1024 * 1024) { showToast('Logo max 2MB', 'error'); this.value=''; return; }
+            
+            try {
+                const compressed = await compressImage(file, 200, 0.8);
+                document.getElementById('setting-logo-preview').src = compressed;
+                document.getElementById('setting-logo-preview').classList.remove('hidden');
+                document.getElementById('setting-logo-icon').classList.add('hidden');
+                document.getElementById('setting-logo-preview').setAttribute('data-base64', compressed);
+            } catch(e) { showToast('Error memproses logo', 'error'); }
+        });
+
+        const removeSettingLogo = () => {
+            localStorage.removeItem('asetsync_logo_type');
+            localStorage.removeItem('asetsync_logo_data');
+            document.getElementById('setting-logo-preview').src = '';
+            document.getElementById('setting-logo-preview').removeAttribute('data-base64');
+            document.getElementById('setting-logo-preview').classList.add('hidden');
+            document.getElementById('setting-logo-icon').classList.remove('hidden');
+            document.getElementById('input-setting-logo-url').value = '';
+            document.getElementById('input-setting-logo-file').value = '';
+            applyAppLogo();
+            showToast('Logo dihapus');
+        };
+
+        const saveSettings = () => {
+            const name = document.getElementById('setting-app-name').value;
+            const color = document.getElementById('setting-color').value;
+            
+            localStorage.setItem('asetsync_name', name);
+            localStorage.setItem('asetsync_primary', color);
+            
+            let finalLogoData = null;
+            if(settingLogoType === 'file') {
+                finalLogoData = document.getElementById('setting-logo-preview').getAttribute('data-base64');
+                if(!finalLogoData && !document.getElementById('setting-logo-preview').classList.contains('hidden')) {
+                    finalLogoData = document.getElementById('setting-logo-preview').src;
+                }
+            } else {
+                finalLogoData = document.getElementById('input-setting-logo-url').value;
+            }
+
+            if(finalLogoData && finalLogoData.length > 10) {
+                localStorage.setItem('asetsync_logo_type', settingLogoType);
+                localStorage.setItem('asetsync_logo_data', finalLogoData);
+            }
+
+            applySettings();
+            showToast('Personalisasi disimpan');
+        };
+
+        // EXCEL EXPORT (Tanpa File Lampiran Besar)
+        const exportToExcel = async () => {
+            toggleLoading(true);
+            try {
+                const assets = await dbOps.getAll();
+                if(assets.length === 0) {
+                    showToast('Tidak ada data', 'error'); toggleLoading(false); return;
+                }
+                
+                const excelData = assets.map(a => {
+                    let lampiranStatus = 'Tidak Ada';
+                    if(a.attachmentType === 'url') lampiranStatus = a.attachmentData;
+                    else if(a.attachmentType === 'file' && a.attachmentData) lampiranStatus = `[File Disimpan: ${a.attachmentName || 'Berkas'}]`;
+                    
+                    return {
+                        'ID': a.id,
+                        'Nama Data': a.name,
+                        'Kategori': a.category,
+                        'Valuasi (Rp)': a.value || 0,
+                        'Tgl Beli': a.purchaseDate ? formatDateID(a.purchaseDate) : '',
+                        'Tgl Expired': a.expiryDate ? formatDateID(a.expiryDate) : '',
+                        'Lampiran': lampiranStatus,
+                        'Catatan': a.notes || ''
+                    }
+                });
+
+                const ws = XLSX.utils.json_to_sheet(excelData);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "AsetSync_Data");
+                XLSX.writeFile(wb, `Aset_Arsip_${new Date().toISOString().slice(0,10)}.xlsx`);
+                showToast('Backup Excel diunduh (Tanpa File Lampiran)');
+            } catch(e) {
+                showToast('Gagal Export', 'error');
+            }
+            toggleLoading(false);
+        };
+
+        const parseExcelDate = (val) => {
+            if (!val || val === '-' || val === 'Tidak Ada') return '';
+            if (val instanceof Date) {
+                const y = val.getFullYear();
+                const m = String(val.getMonth() + 1).padStart(2, '0');
+                const d = String(val.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+            if (typeof val === 'number') {
+                const date = new Date(Math.round((val - 25569) * 86400 * 1000));
+                const y = date.getUTCFullYear();
+                const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+                const d = String(date.getUTCDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+            if (typeof val === 'string') {
+                if (val.includes('/')) {
+                    const p = val.split('/');
+                    if (p.length === 3) return `${p[2]}-${p[1].padStart(2, '0')}-${p[0].padStart(2, '0')}`;
+                }
+                if (val.includes('-')) {
+                    const p = val.split('-');
+                    if(p[0].length === 4) return val;
+                }
+            }
+            return '';
+        };
+
+        const importFromExcel = async (event) => {
+            const file = event.target.files[0];
+            if(!file) return;
+
+            toggleLoading(true);
+            
+            const existingAssets = await dbOps.getAll();
+            const existingMap = {};
+            existingAssets.forEach(a => existingMap[a.id] = a);
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, {type: 'array', cellDates: true});
+                const firstSheet = workbook.SheetNames[0];
+                const excelRows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet]);
+
+                if(excelRows.length > 0) {
+                    let imported = 0;
+                    Promise.all(excelRows.map(row => {
+                        const rowId = row['ID'] ? Number(row['ID']) : Date.now() + Math.random();
+                        const existing = existingMap[rowId];
+
+                        let attType = existing ? existing.attachmentType : 'none';
+                        let attData = existing ? existing.attachmentData : '';
+                        let attName = existing ? existing.attachmentName : '';
+                        let attFileType = existing ? existing.attachmentFileType : '';
+
+                        if(row['Lampiran'] && typeof row['Lampiran'] === 'string' && row['Lampiran'].startsWith('http')) {
+                            attType = 'url';
+                            attData = row['Lampiran'];
+                            attName = '';
+                            attFileType = '';
+                        }
+                        
+                        const newAsset = {
+                            id: rowId,
+                            name: row['Nama Data'] || 'Unknown',
+                            category: row['Kategori'] || 'Lainnya',
+                            value: Number(row['Valuasi (Rp)']) || 0,
+                            purchaseDate: parseExcelDate(row['Tgl Beli']),
+                            expiryDate: parseExcelDate(row['Tgl Expired']),
+                            notes: row['Catatan'] || '',
+                            attachmentType: attType,
+                            attachmentData: attData,
+                            attachmentName: attName,
+                            attachmentFileType: attFileType
+                        };
+                        imported++;
+                        return dbOps.add(newAsset);
+                    })).then(() => {
+                        showToast(`${imported} data diimport & sinkronisasi berhasil`);
+                        event.target.value = ''; 
+                        if(currentView === 'assets') loadAssets();
+                        if(currentView === 'dashboard') loadDashboard();
+                        toggleLoading(false);
+                    }).catch(err => {
+                        showToast('Terjadi kesalahan saat import data', 'error');
+                        toggleLoading(false);
+                    });
+                } else {
+                    showToast('File Excel kosong', 'error');
+                    toggleLoading(false);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        };
+
+        const confirmResetDB = () => {
+            openConfirmModal('Reset Database', 'PERINGATAN! Semua data (Aset, Gambar, Laporan) akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.', true, () => {
+                dbOps.clearAll().then(() => {
+                    // Hapus flag penanda dummy agar saat dimuat ulang, data dummy kembali muncul
+                    localStorage.removeItem('asetsync_pro_dummy');
+                    localStorage.removeItem('asetsync_dummy_injected_final');
+                    
+                    showToast('Data berhasil di-reset ke bawaan pabrik');
+                    setTimeout(() => window.location.reload(), 1000);
+                });
+            });
+        };
+
+        // --- 9. CHARTS LOGIC ---
+        let chartInsts = [];
+        const loadReports = async () => {
+            const assets = await dbOps.getAll();
+            const reportContent = document.getElementById('report-content-state');
+            const reportEmpty = document.getElementById('report-empty-state');
+            
+            if(assets.length === 0) {
+                reportContent.classList.add('hidden'); reportEmpty.classList.remove('hidden'); return;
+            } else {
+                reportContent.classList.remove('hidden'); reportEmpty.classList.add('hidden');
+            }
+
+            let totalValue = 0, catData = {}, active = 0, expiring = 0, expired = 0;
+            const today = new Date(); const next30Days = new Date(); next30Days.setDate(today.getDate() + 30);
+
+            assets.forEach(a => {
+                totalValue += Number(a.value||0);
+                if(!catData[a.category]) catData[a.category] = { count: 0, value: 0 };
+                catData[a.category].count += 1; catData[a.category].value += Number(a.value||0);
+
+                if(a.expiryDate) {
+                    const expDate = new Date(a.expiryDate);
+                    if(expDate < today) expired++; else if(expDate <= next30Days) expiring++; else active++;
+                } else active++;
+            });
+
+            const sortedCats = Object.keys(catData).sort((a,b) => catData[b].value - catData[a].value);
+            document.getElementById('report-category-list').innerHTML = sortedCats.map(cat => {
+                const percentage = totalValue > 0 ? ((catData[cat].value / totalValue) * 100).toFixed(1) : 0;
+                return `
+                    <div class="mb-4">
+                        <div class="flex justify-between items-end mb-1">
+                            <span class="font-bold text-sm text-slate-800 dark:text-slate-200">${cat} <span class="text-xs text-slate-500 font-normal ml-1">(${catData[cat].count} item)</span></span>
+                            <span class="font-bold text-primary text-sm">${formatRp(catData[cat].value)}</span>
+                        </div>
+                        <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+                            <div class="bg-primary h-2 rounded-full" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            chartInsts.forEach(c => c.destroy()); chartInsts = [];
+            const isDark = document.documentElement.classList.contains('dark');
+            Chart.defaults.color = isDark ? '#cbd5e1' : '#475569';
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            const palette = ['#4f46e5', '#06b6d4', '#10b981', '#f59e0b', '#ec4899'];
+
+            chartInsts.push(new Chart(document.getElementById('chart-category'), {
+                type: 'doughnut',
+                data: { labels: Object.keys(catData), datasets: [{ data: Object.values(catData).map(d=>d.value), backgroundColor: palette, borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'right' } } }
+            }));
+
+            chartInsts.push(new Chart(document.getElementById('chart-status'), {
+                type: 'pie',
+                data: { labels: ['Aktif', 'Expiring', 'Expired'], datasets: [{ data: [active, expiring, expired], backgroundColor: ['#10b981', '#f59e0b', '#ef4444'], borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            }));
+        };
+
+        // --- 10. BOOTSTRAP ---
+        window.addEventListener('DOMContentLoaded', async () => {
+            if(localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+            applySettings();
+            loadCategories();
+            lucide.createIcons();
+
+            try {
+                await initDB();
+                await checkAndInjectDummy();
+                loadDashboard();
+            } catch (err) {
+                alert("Browser tidak mendukung IndexedDB. App tidak bisa menyimpan data offline.");
+            }
+        });
+    </script>
+    <!-- FILE: source/assets/js/app.js END -->
+    <!-- ============================================== -->
+</body>
+</html>
