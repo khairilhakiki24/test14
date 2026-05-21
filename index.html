@@ -1713,6 +1713,14 @@
 
         // --- 10. BOOTSTRAP ---
         window.addEventListener('DOMContentLoaded', async () => {
+            
+            // --- TAMBAHAN KODE: Register Service Worker agar PWA bisa Offline ---
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Service Worker berhasil di-register', reg))
+                    .catch(err => console.log('Service Worker gagal di-register', err));
+            }
+
             if(localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                 document.documentElement.classList.add('dark');
             }
